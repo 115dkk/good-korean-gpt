@@ -13,7 +13,7 @@
 em-dash는 모델 없이도 찾을 수 있으므로 판정 모델이 실패해도 막는다.
 
 환경 변수
-  GOOD_KOREAN_GPT_CODEX   판정에 쓸 codex 실행 파일. 없으면 PATH에서 찾는다.
+  GOOD_KOREAN_GPT_CODEX   판정에 사용할 codex 실행 파일. 없으면 PATH에서 찾는다.
   GOOD_KOREAN_GPT_MODEL   판정 모델. 기본값은 gpt-6.3-astra.
   GOOD_KOREAN_GPT_EFFORT  판정 effort. 기본값은 high.
 """
