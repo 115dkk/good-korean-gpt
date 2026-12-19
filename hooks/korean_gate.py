@@ -1,4 +1,4 @@
-"""good-korean-gpt 훅: Codex가 쓰는 한국어를 별도 모델(기본 GPT 6.1 Sol)이 규칙과 대조해 판정한다.
+"""good-korean-gpt 훅: Codex가 쓰는 한국어를 별도 모델(기본 GPT 6.3 ASTRA)이 규칙과 대조해 판정한다.
 
 하위 명령
   session  SessionStart 훅. 규칙 원문을 모델의 맥락에 넣는다.
@@ -14,8 +14,8 @@ em-dash는 모델 없이도 찾을 수 있으므로 판정 모델이 실패해�
 
 환경 변수
   GOOD_KOREAN_GPT_CODEX   판정에 쓸 codex 실행 파일. 없으면 PATH에서 찾는다.
-  GOOD_KOREAN_GPT_MODEL   판정 모델. 기본값은 gpt-6.1-sol.
-  GOOD_KOREAN_GPT_EFFORT  판정 effort. 기본값은 medium.
+  GOOD_KOREAN_GPT_MODEL   판정 모델. 기본값은 gpt-6.3-astra.
+  GOOD_KOREAN_GPT_EFFORT  판정 effort. 기본값은 high.
 """
 
 import contextlib
@@ -28,8 +28,8 @@ import subprocess
 import sys
 import tempfile
 
-MODEL = os.environ.get("GOOD_KOREAN_GPT_MODEL") or "gpt-6.1-sol"
-EFFORT = os.environ.get("GOOD_KOREAN_GPT_EFFORT") or "medium"
+MODEL = os.environ.get("GOOD_KOREAN_GPT_MODEL") or "gpt-6.3-astra"
+EFFORT = os.environ.get("GOOD_KOREAN_GPT_EFFORT") or "high"
 JUDGE_TIMEOUT = 600
 MAX_CHARS = 20000
 CONTEXT = 3
@@ -103,7 +103,9 @@ Step 2. In the in-scope text, look for expressions that clearly break a specific
 rule on 존댓말 governs replies and messages addressed to a person; documents, code comments and
 commit messages may use the plain written style that ends in -다. Answer "deny" only for clear
 breaches you can name. When you are unsure, answer "allow". Style preferences that no rule states
-are not breaches.
+are not breaches. A rule about where something goes in a text, such as the rule that what was not
+verified belongs once at the end, applies only when you can see the start of that text; never judge
+position from an excerpt.
 
 Each finding must quote the offending expression exactly as it appears in the given text (an exact
 substring, not a paraphrase), name the rule it breaks, and give a corrected wording. Write "rule"
