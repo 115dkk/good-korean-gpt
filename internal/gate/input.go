@@ -2,6 +2,7 @@ package gate
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -97,6 +98,34 @@ func decodeUTF8(data []byte) string {
 	return b.String()
 }
 
+// 표준 입력과 달리 규칙과 판정 파일은 잘못된 바이트를 오류로 알린다.
+func decodeError(data []byte) string {
+	start := 0
+	for start < len(data) {
+		r, n := utf8.DecodeRune(data[start:])
+		if r == utf8.RuneError && n == 1 {
+			break
+		}
+		start += n
+	}
+	end := start + 1
+	reason := "invalid start byte"
+	if data[start] >= 0xc2 && data[start] <= 0xf4 {
+		for end < len(data) && !utf8.FullRune(data[start:end+1]) {
+			end++
+		}
+		reason = "invalid continuation byte"
+		if end == len(data) {
+			reason = "unexpected end of data"
+		}
+	}
+	var raw strings.Builder
+	for _, b := range data {
+		raw.WriteRune(rune(b))
+	}
+	return fmt.Sprintf("UnicodeDecodeError('utf-8', b%s, %d, %d, '%s')", quoted(raw.String(), true), start, end, reason)
+}
+
 func truth(v any) bool {
 	switch x := v.(type) {
 	case *object:
@@ -166,6 +195,10 @@ func repr(v any) string {
 	if !ok {
 		return pyString(v)
 	}
+	return quoted(s, false)
+}
+
+func quoted(s string, bytesOnly bool) string {
 	quote := '\''
 	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
 		quote = '"'
@@ -184,7 +217,7 @@ func repr(v any) string {
 		case '\r':
 			b.WriteString(`\r`)
 		default:
-			if unicode.IsPrint(r) {
+			if unicode.IsPrint(r) && (!bytesOnly || r < 128) {
 				b.WriteRune(r)
 				continue
 			}

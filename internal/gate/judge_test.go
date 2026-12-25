@@ -38,6 +38,29 @@ func TestRulesPath(t *testing.T) {
 	}
 }
 
+func TestFileDecodeError(t *testing.T) {
+	for data, want := range map[string]string{
+		"\xff":        `UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'invalid start byte')`,
+		"abc\xe2\x82": `UnicodeDecodeError('utf-8', b'abc\xe2\x82', 3, 5, 'unexpected end of data')`,
+		"a\xf0\x90zz": `UnicodeDecodeError('utf-8', b'a\xf0\x90zz', 1, 3, 'invalid continuation byte')`,
+	} {
+		if got := decodeError([]byte(data)); got != want {
+			t.Error(got)
+		}
+	}
+}
+
+func TestDefaultCounter(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PLUGIN_DATA", "")
+	t.Setenv("TMPDIR", "")
+	t.Setenv("TEMP", dir)
+	t.Setenv("TMP", t.TempDir())
+	if got := counterPath(""); got != filepath.Join(dir, label, "reply-count", "default.count") {
+		t.Fatal(got)
+	}
+}
+
 func TestPromptLimit(t *testing.T) {
 	text := strings.Repeat("한🙂", 10000)
 	if !strings.HasSuffix(prompt("tool", "", text), text+"\n") || !strings.HasSuffix(prompt("tool", "", text+"끝"), text+"\n(이하 생략)\n") {

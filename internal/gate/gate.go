@@ -121,7 +121,11 @@ func counterPath(id string) string {
 		}
 		return '_'
 	}, id)
-	return filepath.Join(env("PLUGIN_DATA", filepath.Join(os.TempDir(), label)), "reply-count", name+".count")
+	data := os.Getenv("PLUGIN_DATA")
+	if data == "" {
+		data = filepath.Join(tempDir(), label)
+	}
+	return filepath.Join(data, "reply-count", name+".count")
 }
 
 func Reply(p *object, c config) Output {

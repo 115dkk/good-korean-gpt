@@ -29,6 +29,20 @@ func env(name, fallback string) string {
 	return fallback
 }
 
+// Python은 TMPDIR, TEMP, TMP 순서로 임시 폴더를 고른다.
+func tempDir() string {
+	for _, key := range []string{"TMPDIR", "TEMP", "TMP"} {
+		if path := os.Getenv(key); path != "" {
+			if info, err := os.Stat(path); err == nil && info.IsDir() {
+				if full, err := filepath.Abs(path); err == nil {
+					return full
+				}
+			}
+		}
+	}
+	return os.TempDir()
+}
+
 func regular(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.Mode().IsRegular()
@@ -71,7 +85,7 @@ func readText(path string) string {
 		return ""
 	}
 	if !utf8.Valid(data) {
-		panic("invalid UTF-8: " + path)
+		panic(decodeError(data))
 	}
 	return newlines(string(data))
 }
@@ -112,7 +126,7 @@ func (c config) judge(kind, text string) (*object, string) {
 	if codex == "" {
 		return nil, missingCodex
 	}
-	work, err := os.MkdirTemp("", label+"-")
+	work, err := os.MkdirTemp(tempDir(), label+"-")
 	if err != nil {
 		panic(err)
 	}
