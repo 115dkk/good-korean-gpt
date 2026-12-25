@@ -84,3 +84,21 @@ const schema = `{
     "findings"
   ]
 }`
+
+const (
+	startFailure   = "판정 모델을 실행하지 못했습니다: %v"
+	timeoutFailure = "판정이 %v초 안에 끝나지 않았습니다"
+	rulesFailure   = "규칙 원문(%v)을 읽지 못했습니다"
+	missingCodex   = "codex 실행 파일을 찾지 못했습니다"
+	badVerdict     = "판정 결과를 읽지 못했습니다(종료 코드 %v): %v"
+	reportHead     = "[good-korean-gpt] %v (%v, effort %v)"
+	reportItem     = "- '%v': %v → %v"
+	toolFailure    = "good-korean-gpt: 판정하지 못해 이 도구 호출은 판정 없이 통과했습니다. 사유: %v"
+	toolHead       = "이 한국어는 규칙에 걸려 쓰지 못했습니다."
+	toolTail       = "고쳐 쓴 뒤 같은 작업을 다시 하십시오."
+	maxRetries     = "good-korean-gpt: 3번 다시 써도 규칙에 걸려 이번 답변은 통과시켰습니다."
+	replyFailure   = "good-korean-gpt: 판정하지 못해 이 답변은 판정 없이 통과했습니다. 사유: %v"
+	replyHead      = "방금 쓴 답변이 한국어 규칙에 걸렸습니다."
+	replyTail      = "답변 전체를 고쳐 다시 쓰십시오. 사과하거나 이 검사를 언급하지 말고 본문만 쓰십시오."
+	hookFailure    = "good-korean-gpt: 훅이 오류로 끝나 판정 없이 통과했습니다. 사유: %v"
+)
