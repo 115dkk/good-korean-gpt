@@ -39,6 +39,9 @@ func expandUser(path, home string) string {
 				home = filepath.Join(filepath.Dir(home), name)
 			}
 		} else {
+			if strings.ContainsRune(name, 0) {
+				panic("ValueError('embedded null byte')")
+			}
 			u, err := user.Lookup(name)
 			if err != nil {
 				return path
