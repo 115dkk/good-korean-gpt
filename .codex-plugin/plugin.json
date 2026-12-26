@@ -1,6 +1,6 @@
 {
   "name": "good-korean-gpt",
-  "version": "1.0.4",
+  "version": "1.0.12",
   "description": "Korean rules for Codex. The rules go into every session, and GPT 6.3 ASTRA (effort high) judges the Korean in file edits, shell commands, MCP tool arguments and the final reply; a breach denies the tool call or makes Codex rewrite the reply.",
   "homepage": "https://github.com/115dkk/good-korean-gpt#readme",
   "repository": "https://github.com/115dkk/good-korean-gpt",
