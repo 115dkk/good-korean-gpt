@@ -88,7 +88,7 @@ if (windows) {
   const shells = { 'cmd.exe': ['/C', `"${line}"`], 'powershell.exe': ['-NoProfile', '-Command', script], 'pwsh.exe': ['-NoProfile', '-Command', script] };
   for (const [shell, args] of Object.entries(shells)) {
     const { stdout, stderr, status } = spawnSync(shell, args, { input: '{}', encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: shell === 'cmd.exe' });
-    console.log(`${shell}: exit ${status}, ${stdout.length} characters: ${stdout.slice(0, 120)} ${stderr}`);
+    assert(status === 0 && stdout.includes('SessionStart'), `${shell}: exit ${status}: ${stdout}${stderr}`);
   }
 }
 
