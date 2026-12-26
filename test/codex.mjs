@@ -3,7 +3,7 @@
 // The stand-in runs a command with Korean that the judge refuses, ends with a Korean answer that has an em-dash and then with a good one. No
 // account is needed, and nothing leaves this computer.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -80,9 +80,21 @@ const run = (...args) => execFileSync(process.execPath, [codex, ...args], { env,
 run('plugin', 'marketplace', 'add', resolve(process.argv[2]));
 run('plugin', 'add', 'good-korean-gpt@korean');
 
+// Codex hands the command line to the person's shell, as command_runner.rs does it. One line has to be right in each of them.
+if (windows) {
+  const { hooks } = JSON.parse(readFileSync(join(process.argv[2], 'hooks/hooks.json'), 'utf8'));
+  const line = hooks.SessionStart[0].hooks[0].commandWindows.replaceAll('${PLUGIN_ROOT}', resolve(process.argv[2]));
+  const script = `${line}\nif ($?) { exit 0 }\nif ($LASTEXITCODE) { exit $LASTEXITCODE }\nexit 1`;
+  const shells = { 'cmd.exe': ['/C', `"${line}"`], 'powershell.exe': ['-NoProfile', '-Command', script], 'pwsh.exe': ['-NoProfile', '-Command', script] };
+  for (const [shell, args] of Object.entries(shells)) {
+    const { stdout, stderr, status } = spawnSync(shell, args, { input: '{}', encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: shell === 'cmd.exe' });
+    console.log(`${shell}: exit ${status}, ${stdout.length} characters: ${stdout.slice(0, 120)} ${stderr}`);
+  }
+}
+
 const args = [codex, 'exec', '--skip-git-repo-check', '--dangerously-bypass-hook-trust', '--json', 'go'];
 const path = Object.keys(env).find((name) => name.toUpperCase() === 'PATH');
-const child = spawn(process.execPath, args, { cwd: work, env: { ...env, [path]: judge + delimiter + env[path] }, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(process.execPath, args, { cwd: work, env: { ...env, [path]: judge + delimiter + env[path], RUST_LOG: 'warn,codex_hooks=trace' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let said = '';
 for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (part) => (said += part));
 const timer = setTimeout(() => child.kill(), 90_000);
@@ -103,7 +115,7 @@ try {
   assert(asked.every(({ given }) => given.includes('존댓말')), 'with the rules');
   console.log('The hooks start in Codex, and their answers arrive.');
 } catch (error) {
-  console.error(heard.map((ask) => last(ask)?.slice(0, 1500)), said.slice(-4000));
+  console.error(heard.map((ask) => last(ask)?.slice(0, 1500)), said.slice(0, 9000));
   throw error;
 } finally {
   rmSync(root, { recursive: true, force: true, maxRetries: 5 });
