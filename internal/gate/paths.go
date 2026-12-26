@@ -75,7 +75,7 @@ func skippedPath(path, cwd string) bool {
 			return true
 		}
 	}
-	for _, part := range strings.Split(strings.ReplaceAll(path, `\`, "/"), "/") {
+	for part := range strings.SplitSeq(strings.ReplaceAll(path, `\`, "/"), "/") {
 		if strings.ToLower(part) == ".git" {
 			return true
 		}

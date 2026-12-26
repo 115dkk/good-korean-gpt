@@ -9,8 +9,10 @@ import (
 	"strings"
 )
 
-type Output map[string]any
-type Handler func(*object, config) Output
+type (
+	Output  map[string]any
+	Handler func(*object, config) Output
+)
 
 func Run(handler Handler, in io.Reader) Output {
 	if os.Getenv(guard) != "" {
@@ -150,10 +152,10 @@ func Reply(p *object, c config) Output {
 			}
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0777); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(path, []byte(strconv.Itoa(next)), 0666); err != nil {
+	if err := os.WriteFile(path, []byte(strconv.Itoa(next)), 0o666); err != nil {
 		panic(err)
 	}
 	return out

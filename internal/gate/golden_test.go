@@ -41,10 +41,10 @@ func must[T any](value T, err error) T {
 }
 
 func write(path, data string) {
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		panic(err)
 	}
 }
@@ -152,7 +152,7 @@ func testCase(t *testing.T, c golden) {
 		write(filepath.Join(root, "rules/korean.md"), *c.Rules)
 	}
 	counts := filepath.Join(root, "data/reply-count")
-	if err := os.MkdirAll(counts, 0700); err != nil {
+	if err := os.MkdirAll(counts, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	for k, v := range c.Files {

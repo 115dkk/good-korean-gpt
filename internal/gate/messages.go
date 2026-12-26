@@ -1,9 +1,11 @@
 package gate
 
 // 판정 모델과 사용자에게 보낼 문구는 기존 훅의 원문을 따른다.
-const dashRule = "em-dash를 사용하지 마라."
-const dashFix = "쉼표나 괄호로 바꾸거나 문장을 나누십시오."
-const preamble = "good-korean-gpt 플러그인이 켜져 있습니다. 한국어로 쓰는 모든 글(사용자에게 하는 답변, 파일에 쓰는 문장, 커밋 메시지, 셸 명령과 도구 인자에 든 문장)은 아래 규칙을 따르십시오. 규칙에 걸리는 한국어가 있으면 훅이 편집과 명령을 거부하고, 답변이면 다시 쓰게 합니다."
+const (
+	dashRule = "em-dash를 사용하지 마라."
+	dashFix  = "쉼표나 괄호로 바꾸거나 문장을 나누십시오."
+	preamble = "good-korean-gpt 플러그인이 켜져 있습니다. 한국어로 쓰는 모든 글(사용자에게 하는 답변, 파일에 쓰는 문장, 커밋 메시지, 셸 명령과 도구 인자에 든 문장)은 아래 규칙을 따르십시오. 규칙에 걸리는 한국어가 있으면 훅이 편집과 명령을 거부하고, 답변이면 다시 쓰게 합니다."
+)
 
 const instructions = `You are a gate that judges Korean text an AI coding agent (Codex) wrote, before it
 reaches a file, a command or the user. Do not run commands, read files or use any tool. Answer only

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -130,10 +131,10 @@ func (c config) judge(kind, text string) (*object, string) {
 	if err != nil {
 		panic(err)
 	}
-	defer os.RemoveAll(work)
+	defer func() { _ = os.RemoveAll(work) }()
 	schemaPath := filepath.Join(work, "schema.json")
 	outPath := filepath.Join(work, "verdict.json")
-	if err = os.WriteFile(schemaPath, []byte(schema), 0600); err != nil {
+	if err = os.WriteFile(schemaPath, []byte(schema), 0o600); err != nil {
 		panic(err)
 	}
 	cmd := exec.Command(codex, "exec", "--model", c.model, "-c", "model_reasoning_effort="+c.effort,
@@ -157,6 +158,8 @@ func run(cmd *exec.Cmd, timeout time.Duration) (int, string, string) {
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	processGroup(cmd)
+	// 끝난 판정 모델의 자식 프로세스가 표준 오류를 쥐고 있어도 끝없이 기다리지 않는다.
+	cmd.WaitDelay = 10 * time.Second
 	if err := cmd.Start(); err != nil {
 		return 0, "", fmt.Sprintf(startFailure, startError(err))
 	}
@@ -180,8 +183,8 @@ func run(cmd *exec.Cmd, timeout time.Duration) (int, string, string) {
 
 func lastError(stderr string) string {
 	lines := splitLines(stderr)
-	for i := len(lines) - 1; i >= 0; i-- {
-		if line := strip(lines[i]); strings.HasPrefix(line, "ERROR") {
+	for _, line := range slices.Backward(lines) {
+		if line := strip(line); strings.HasPrefix(line, "ERROR") {
 			r := []rune(line)
 			return string(r[:min(len(r), 300)])
 		}

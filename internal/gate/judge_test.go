@@ -12,10 +12,10 @@ func TestRulesPath(t *testing.T) {
 	makeRules := func(dir string) string {
 		t.Helper()
 		path := filepath.Join(dir, "rules", "korean.md")
-		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(path, []byte("rules"), 0600); err != nil {
+		if err := os.WriteFile(path, []byte("rules"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return path

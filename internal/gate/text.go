@@ -75,7 +75,7 @@ func fenceMarker(line string) string {
 func dropFences(text string) string {
 	var out []string
 	fence := ""
-	for _, line := range strings.Split(newlines(text), "\n") {
+	for line := range strings.SplitSeq(newlines(text), "\n") {
 		marker := fenceMarker(line)
 		switch {
 		case fence == "" && marker == "":
@@ -112,7 +112,7 @@ func withoutInline(line string) string {
 func replyText(text string) (string, []finding) {
 	body := dropFences(text)
 	var plain []string
-	for _, line := range strings.Split(body, "\n") {
+	for line := range strings.SplitSeq(body, "\n") {
 		line = withoutInline(line)
 		s := strings.TrimLeftFunc(line, space)
 		if strings.HasPrefix(s, ">") && utf8.RuneCountInString(line[:len(line)-len(s)]) <= 3 {
