@@ -1,0 +1,15 @@
+#!/bin/sh
+# 시스템에 맞는 프로그램을 골라 실행한다. 윈도우에서는 hooks.json이 옆의 korean-gate.exe를 바로 부르고,
+# 셸을 거쳐 실행하면 이 파일이 돈다.
+case "$(uname -sm)" in
+"Linux x86_64") program=linux-amd64/korean-gate ;;
+"Linux aarch64" | "Linux arm64") program=linux-arm64/korean-gate ;;
+"Darwin arm64") program=darwin-arm64/korean-gate ;;
+"Darwin x86_64") program=darwin-amd64/korean-gate ;;
+MINGW* | MSYS* | CYGWIN*) program=korean-gate.exe ;;
+*)
+	printf '{"systemMessage":"한국어 훅: 이 시스템(%s)에서 실행할 프로그램이 없어 검사하지 못했습니다."}\n' "$(uname -sm)"
+	exit 0
+	;;
+esac
+exec "${0%/*}/$program" "$@"

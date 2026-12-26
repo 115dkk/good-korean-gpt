@@ -1,0 +1,36 @@
+# 훅 프로그램을 검사하는 golangci-lint 설정이다. CI(.github/workflows/hooks.yml)도 이 파일을 읽는다.
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - perfsprint
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+  settings:
+    revive:
+      rules:
+        - name: context-as-argument
+        - name: error-return
+        - name: error-strings
+        - name: indent-error-flow
+        - name: range
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: var-naming
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports

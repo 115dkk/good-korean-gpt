@@ -16,7 +16,8 @@ Codex가 쓰는 한국어에서 번역문 같은 표현을 걸러 내는 Codex �
 
 - Codex CLI 0.177.1 이상. 판정 훅은 PATH의 `codex`로 `codex exec`를 부릅니다. 2026-12-12에는 0.166.0이 ChatGPT 계정으로 `gpt-6.3-astra`를 부르지 못했고 0.177.1부터 불렀습니다. 2026-12-19에는 0.166.0과 0.177.1 모두 불렀습니다. 판정 모델을 부르지 못하면 훅은 경고만 띄우고 판정 없이 통과시킵니다. 데스크톱 앱만 사용하고 있어 PATH에 `codex`가 없으면 `npm i -g @openai/codex`로 설치하거나, 아래 환경 변수 `GOOD_KOREAN_GPT_CODEX`에 실행 파일 경로를 적으십시오.
 - ChatGPT 계정으로 로그인한 Codex. 판정에 드는 사용량은 그 계정의 Codex 사용량에서 나갑니다.
-- Python 3.14를 권장하고, 3.10 이상이면 돌아갑니다. macOS와 Linux에서는 `python3`로, Windows에서는 Python 런처 `py -3`로 훅을 실행합니다.
+
+훅은 Go로 만든 프로그램이고, Windows, macOS, Linux용 실행 파일이 플러그인에 들어 있어 따로 설치할 것이 없습니다.
 
 ## 설치
 
@@ -32,7 +33,7 @@ codex plugin marketplace add 115dkk/good-korean-gpt
 codex plugin add good-korean-gpt@korean
 ```
 
-플러그인을 설치하거나 켜도 훅은 저절로 신뢰되지 않습니다. 새 세션을 시작하고 `/hooks`에서 good-korean-gpt의 훅 세 개를 검토한 뒤 신뢰해야 훅이 돌기 시작합니다. 업데이트로 훅 정의가 바뀌면 다시 신뢰해야 합니다.
+플러그인을 설치하거나 켜도 훅은 저절로 신뢰되지 않습니다. 새 세션을 시작하고 `/hooks`에서 good-korean-gpt의 훅 세 개를 검토한 뒤 신뢰해야 훅이 돌기 시작합니다. Codex 0.180.0은 플러그인의 파일이 하나라도 바뀌면 신뢰를 취소하므로, 플러그인을 업데이트한 뒤에는 `/hooks`에서 다시 신뢰하십시오.
 
 업데이트하려면 다음 명령을 실행하십시오.
 
@@ -90,17 +91,17 @@ Codex를 실행하는 환경에 설정하십시오.
 
 ## 개발
 
-훅 스크립트는 Ruff로 검사합니다. 설정은 [ruff.toml](ruff.toml)에 있고, GitHub Actions가 push와 PR마다 `ruff check`와 `ruff format --check`를 돌립니다. 로컬에서 같은 검사를 하려면 다음 두 명령을 실행하십시오.
+훅의 소스는 `cmd/korean-gate`와 `internal`에 있습니다. GitHub Actions가 push와 PR마다 golangci-lint(설정은 [.golangci.yml](.golangci.yml))와 테스트를 실행하고, 세 시스템에서 Codex에 플러그인을 설치해 훅이 동작하는지 확인합니다. 로컬에서 린트와 테스트를 하려면 다음 두 명령을 실행하십시오.
 
 ```bash
-ruff check .
+golangci-lint run
 ```
 
 ```bash
-ruff format --check .
+go test ./...
 ```
 
-`.codex-plugin/plugin.json`의 `version`은 main에 push가 들어올 때마다 GitHub Actions가 맞춰 올리므로 손으로 고치지 않습니다.
+`bin`에 든 실행 파일과 `.codex-plugin/plugin.json`의 `version`은 main에 push가 들어올 때마다 GitHub Actions가 새로 만들어 커밋합니다. 손으로 고치지 마십시오.
 
 ## 라이선스
 

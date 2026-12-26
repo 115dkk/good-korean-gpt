@@ -5,8 +5,11 @@
 # version that never changes stops all updates. This workflow owns the field:
 # after each push to main that changes the plugin, it sets `version` to 1.0.N,
 # where N counts the commits on main other than its own, and commits that one
-# line. Nobody edits the field by hand. A push made with GITHUB_TOKEN starts no
-# workflow run, so the commit below does not trigger this workflow again.
+# line. Nobody edits the field by hand. The hook programs of all systems are
+# built here from the same commit and go in with the version, so a version always
+# has the programs that belong to it. The same source makes the same files. A
+# push made with GITHUB_TOKEN starts no workflow run, so the commit below does
+# not trigger this workflow again.
 # Taken from 115dkk/good-korean-claude, with the Codex manifest in place of the
 # Claude one.
 
@@ -18,6 +21,11 @@ on:
     paths:
       - 'hooks/**'
       - 'rules/**'
+      - 'bin/**'
+      - 'cmd/**'
+      - 'internal/**'
+      - 'scripts/build.sh'
+      - 'go.mod'
       - '.codex-plugin/**'
       - '.agents/**'
   workflow_dispatch:
@@ -38,7 +46,12 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Set the version from the commit count
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build the hooks and set the version from the commit count
         shell: bash
         run: |
           set -euo pipefail
@@ -61,23 +74,27 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
+          scripts/build.sh
           version=$(set_version)
-          if git diff --quiet -- .codex-plugin/plugin.json; then
+          if [ -z "$(git status --porcelain -- .codex-plugin/plugin.json bin)" ]; then
             echo "plugin.json is already at ${version}."
             exit 0
           fi
-          git commit -q -m "chore(version): ${version}" -- .codex-plugin/plugin.json
+          git add -- .codex-plugin/plugin.json bin
+          git commit -q -m "chore(version): ${version}"
 
           # Someone may have pushed while this job ran: rebase once, recount
           # and retry. The run their push started sets the final value anyway.
           if ! git push origin HEAD:main; then
             git reset -q --hard origin/main
             git pull -q --ff-only origin main
+            scripts/build.sh
             version=$(set_version)
-            if git diff --quiet -- .codex-plugin/plugin.json; then
+            if [ -z "$(git status --porcelain -- .codex-plugin/plugin.json bin)" ]; then
               exit 0
             fi
-            git commit -q -m "chore(version): ${version}" -- .codex-plugin/plugin.json
+            git add -- .codex-plugin/plugin.json bin
+            git commit -q -m "chore(version): ${version}"
             git push origin HEAD:main
           fi
           echo "plugin.json set to ${version}."

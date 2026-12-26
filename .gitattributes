@@ -1,0 +1,4 @@
+# 윈도우에서도 셸 스크립트와 비교용 자료의 줄 끝을 바꾸지 않는다.
+* text=auto eol=lf
+*.exe binary
+bin/*/korean-gate binary
